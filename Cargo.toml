@@ -1,0 +1,32 @@
+[package]
+name = "fili-layout"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Presentation annotations for Markdown (Fili Layout): reader, writer, checker and HTML export"
+repository = "https://github.com/filigrane-os/fili-layout"
+readme = "README.md"
+keywords = ["markdown", "layout", "obsidian", "annotations"]
+
+[features]
+default = ["html", "json"]
+# HTML export (fili-layout html), through comrak
+html = ["dep:comrak"]
+# The parsed document as JSON (fili-layout json)
+json = ["dep:serde_json"]
+
+[dependencies]
+comrak = { version = "1.3.0", default-features = false, optional = true }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.157", optional = true }
+yaml-rust2 = { version = "0.13.2", default-features = false }
+
+[[bin]]
+name = "fili-layout"
+path = "src/main.rs"
+required-features = ["html", "json"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
