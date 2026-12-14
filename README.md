@@ -13,8 +13,28 @@ The pear tree was planted <!--fili: .late-->late<!--/fili-->, in March.
 ```
 
 - [`SPEC.md`](SPEC.md): the format (draft, open for review).
-- Library (to come): reading and writing in Rust, without any interface toolkit, byte for byte round trip of what did not
-  change; a `fili-layout` command (`check`, `html`, `json`, `inline`) and a C interface for other languages.
+- Library (`fili-layout` crate, Rust, no interface toolkit): reads a document with its page settings, blocks, regions,
+  spans and styles, each pointing at its bytes; rewrites one annotation and leaves every other byte alone; checks; exports
+  HTML. `inline` and a C interface come later.
+- Command:
+
+  ```sh
+  fili-layout check NOTE.md…     # malformed annotations, unknown keys, missing styles, cells outside a table
+  fili-layout json NOTE.md       # the parsed document
+  fili-layout html NOTE.md -o NOTE.html
+  ```
+
+  Build with `make` (`make test` for the tests, `make install PREFIX=~/.local` to install).
+
+In Rust:
+
+```rust
+let doc = fili_layout::Document::parse(&source);
+for block in &doc.blocks {
+    println!("{:?} {:?}", block.kind, block.keys); // keys with styles resolved
+}
+let source = doc.with_block_items(0, &[fili_layout::Item::pair("width", &["wide"])]);
+```
 
 Made for [Filigrane](https://github.com/filigrane-os) (Carnet, Facteur, a future layout application), usable by any
 program that reads or writes Markdown.

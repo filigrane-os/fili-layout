@@ -89,8 +89,8 @@ The harvest is <!--fili: color=red-->late this year<!--/fili--> and the figs are
 
 - `<!--fili: …-->` opens a span, `<!--/fili-->` closes the innermost one; spans nest, and stay inside one block (an
   unclosed span ends with its block).
-- Keys of a span: `color` (text), `fill` (background), `font` (`serif`, `sans`, `mono`), `size` (`xs` to `xl`, see
-  Sizes), `weight` (`light`, `normal`, `medium`, `bold`), `x-<program>.…`.
+- Keys of a span: `color` (text), `fill` (background), `font` (`serif`, `sans`, `mono`), `size` (of the letters,
+  against the text around: `xs` 0.75, `s` 0.875, `m` 1, `l` 1.25, `xl` 1.5), `weight` (`light`, `normal`, `medium`, `bold`), `x-<program>.…`.
 - Other readers hide the comments and show the text as it is. A writer never cuts a Markdown mark in two with a span
   (`**a <!--fili: color=red-->b**<!--/fili-->` is not written: the span closes before `**`).
 
@@ -291,7 +291,8 @@ GitHub or Obsidian show the same note with the image above the paragraph, a plai
 - Reading and writing: a library of its own, `fili-layout` (Rust, no interface, no Qt), usable by any program: blocks with
   their annotations and spans, page settings, round trip byte for byte for an unchanged document. It comes with a command
   (`fili-layout check FILE` for malformed annotations and references outside a table, `fili-layout html FILE` for an
-  HTML page with its CSS, `fili-layout json FILE` for the parsed document) and a C interface for programs not in Rust.
+  HTML page with its CSS, `fili-layout json FILE` for the parsed document; `inline` and a C interface for programs not in
+  Rust come later).
   This specification lives in its repository (`SPEC.md`).
 - Screen: the kit `fili-ui` uses the library and its editor (`FiliBlockEditor`, `FiliBlockRow`) honours the screen keys;
   tables first (merges, fills, widths), then spans, then width, margin, padding, fill, border, then float (each line of
