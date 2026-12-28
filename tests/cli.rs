@@ -53,6 +53,20 @@ fn html_is_a_whole_page() {
 }
 
 #[test]
+fn inline_makes_a_self_contained_copy() {
+    let (code, out) = run(&["inline", "tests/data/vault/Garden.md"]);
+    let source = include_str!("data/vault/Garden.md");
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        source.replace("  styles: \"[[House]]\"\n", "").replace(
+            "weight: bold }\n",
+            "weight: bold }\n    note: { fill: cyan, font: mono }\n"
+        )
+    );
+}
+
+#[test]
 fn usage_errors() {
     assert_eq!(run(&["json"]).0, 2);
     assert_eq!(run(&["frobnicate", "x"]).0, 2);

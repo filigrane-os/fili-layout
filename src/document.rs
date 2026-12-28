@@ -706,7 +706,7 @@ fn is_setext(t: &str) -> bool {
     !t.is_empty() && (t.bytes().all(|b| b == b'=') || t.bytes().all(|b| b == b'-'))
 }
 
-fn is_list_item(t: &str) -> bool {
+pub(crate) fn is_list_item(t: &str) -> bool {
     let t = t.trim_start_matches(' ');
     let mut chars = t.char_indices();
     match chars.next() {
@@ -789,6 +789,7 @@ fn classify(text: &str, next: Option<&str>) -> BlockKind {
     } else if t.starts_with("![") && (t.trim_end().ends_with("]]") || t.trim_end().ends_with(')')) {
         BlockKind::Embed
     } else if t.starts_with('<')
+        && !t.starts_with(SPAN_OPEN)
         && t[1..].starts_with(|c: char| c.is_ascii_alphabetic() || c == '/' || c == '!')
     {
         BlockKind::Html
@@ -898,6 +899,12 @@ The pear tree was planted <!--fili: .late-->late<!--/fili-->, in March. It needs
         assert_eq!(spans.len(), 3);
         assert_eq!(spans[1].parent, Some(0));
         assert!(spans[0].close.is_some() && spans[2].close.is_none());
+    }
+
+    #[test]
+    fn a_paragraph_may_start_with_a_span() {
+        let doc = Document::parse("<!--fili: color=red-->The<!--/fili--> pear\n\n<!-- note -->\n");
+        assert_eq!(kinds(&doc), vec![BlockKind::Paragraph, BlockKind::Html]);
     }
 
     #[test]

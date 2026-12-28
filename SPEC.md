@@ -1,6 +1,7 @@
 # Fili Layout: presentation annotations for Markdown
 
-Status: draft 3 (2026-12-07), not implemented yet. To be reviewed before the first implementation.
+Status: draft 4 (2026-12-28). The library reads and writes all of it; the kit `fili-ui` shows the tables and the floating
+images so far.
 
 A Markdown document of Filigrane (a note of Carnet, a mail composed in Facteur, later a page of a layout application)
 carries its **content** in plain Markdown and its **presentation** in annotations that every other Markdown reader
@@ -93,6 +94,9 @@ The harvest is <!--fili: color=red-->late this year<!--/fili--> and the figs are
   against the text around: `xs` 0.75, `s` 0.875, `m` 1, `l` 1.25, `xl` 1.5), `weight` (`light`, `normal`, `medium`, `bold`), `x-<program>.…`.
 - Other readers hide the comments and show the text as it is. A writer never cuts a Markdown mark in two with a span
   (`**a <!--fili: color=red-->b**<!--/fili-->` is not written: the span closes before `**`).
+- CommonMark takes a line **starting** with a comment for raw HTML: when a span is the first thing of a paragraph's line,
+  GitHub and other strict readers show that line's text with its Markdown marks as typed (`**a**`). The text is never
+  lost. For a whole paragraph, a block annotation is better where a key exists for it.
 
 ## Syntax
 
@@ -150,7 +154,8 @@ The apple tree is <!--fili: .late-->behind<!--/fili--> this year.
 - **Not CSS**: no selectors, no cascade between elements, no style applying by itself to every heading or table. A style
   only acts where `.name` is written (block, region, table, span), with the keys allowed there.
 - **Self-contained copy**: a document that uses a shared style sheet loses those looks when copied alone elsewhere (its
-  text is untouched). `fili-layout inline FILE` copies the styles it uses into its own `fili.define`.
+  text is untouched). `fili-layout inline FILE` copies the styles it uses into its own `fili.define`
+  and removes the links to the style sheets it found.
 - **Interfaces** offer the styles first (a "Style" menu listing the styles known to the document, and "New Style from
   Selection"); direct keys stay possible for a one-off.
 - **HTML export**: a style becomes a CSS class (`fili-late`), its keys the rules of that class.
@@ -291,8 +296,8 @@ GitHub or Obsidian show the same note with the image above the paragraph, a plai
 - Reading and writing: a library of its own, `fili-layout` (Rust, no interface, no Qt), usable by any program: blocks with
   their annotations and spans, page settings, round trip byte for byte for an unchanged document. It comes with a command
   (`fili-layout check FILE` for malformed annotations and references outside a table, `fili-layout html FILE` for an
-  HTML page with its CSS, `fili-layout json FILE` for the parsed document; `inline` and a C interface for programs not in
-  Rust come later).
+  HTML page with its CSS, `fili-layout json FILE` for the parsed document, `fili-layout inline FILE` for a self-contained copy;
+  a C interface for programs not in Rust comes later).
   This specification lives in its repository (`SPEC.md`).
 - Screen: the kit `fili-ui` uses the library and its editor (`FiliBlockEditor`, `FiliBlockRow`) honours the screen keys;
   tables first (merges, fills, widths), then spans, then width, margin, padding, fill, border, then float (each line of

@@ -20,7 +20,7 @@ pub struct StyleDef {
 }
 
 /// The `fili` key of a front matter.
-#[derive(Clone, Debug, Default, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Page {
     /// Page settings other than `styles` and `define`.
     pub pairs: Pairs,

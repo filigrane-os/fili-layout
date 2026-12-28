@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+Writing beyond block annotations.
+
+- `with_page_key`, `with_style_sheets` and `with_style` change one entry of `fili:` in the front matter, creating or
+  removing the front matter as needed. The other keys and the comments keep their bytes; an edit that could not be
+  written safely is refused.
+- `with_span` puts text in a coloured (or styled) span, and refuses to cut a Markdown mark, a link, code, a table cell
+  or another span in two; `with_span_items` changes or removes a span.
+- `fili-layout inline FILE [-o OUT]` (`Document::inlined`): a self-contained copy, where the styles used from the style
+  sheets become the document's own.
+- Fixed: a paragraph starting with a span was read as an HTML block.
+
 ## 0.1.0
 
 First version of the library and the command, following `SPEC.md` (draft 3).
