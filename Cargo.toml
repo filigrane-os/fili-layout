@@ -1,6 +1,6 @@
 [package]
 name = "fili-layout"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Presentation annotations for Markdown (Fili Layout): reader, writer, checker and HTML export"

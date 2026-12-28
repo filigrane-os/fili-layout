@@ -15,13 +15,15 @@ The pear tree was planted <!--fili: .late-->late<!--/fili-->, in March.
 - [`SPEC.md`](SPEC.md): the format (draft, open for review).
 - Library (`fili-layout` crate, Rust, no interface toolkit): reads a document with its page settings, blocks, regions,
   spans and styles, each pointing at its bytes; rewrites one annotation and leaves every other byte alone; checks; exports
-  HTML. `inline` and a C interface come later.
+  HTML. It also edits page settings, styles and spans, and refuses an edit that would break the Markdown or the YAML.
+  A C interface comes later.
 - Command:
 
   ```sh
   fili-layout check NOTE.md…     # malformed annotations, unknown keys, missing styles, cells outside a table
   fili-layout json NOTE.md       # the parsed document
   fili-layout html NOTE.md -o NOTE.html
+  fili-layout inline NOTE.md -o COPY.md   # self-contained copy: styles of its style sheets become its own
   ```
 
   Build with `make` (`make test` for the tests, `make install PREFIX=~/.local` to install).

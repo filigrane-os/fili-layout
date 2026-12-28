@@ -13,6 +13,8 @@ Commands:
                        table references outside the table (exit status 1 if any warning or error)
   json FILE            the parsed document: page, blocks, regions, spans, styles, problems
   html FILE [-o OUT]   an HTML page with its CSS (to standard output without -o)
+  inline FILE [-o OUT] a self-contained copy: the styles used from its style sheets become its own
+                       (exit status 1 if a style sheet is not found; OUT may be FILE)
 
 FILE may be `-` for standard input. Style sheets (`fili.styles: \"[[Styles]]\"`) are looked up next to
 the file, then in its vault (the nearest folder above it holding `.obsidian`).
@@ -91,6 +93,27 @@ fn load(file: &str) -> Result<Document, String> {
     }))
 }
 
+/// `FILE [-o OUT]`, in either order.
+fn file_and_out<'a>(
+    command: &str,
+    rest: &'a [String],
+) -> Result<(&'a String, Option<&'a String>), String> {
+    match rest {
+        [file] => Ok((file, None)),
+        [file, o, out] | [o, out, file] if o == "-o" => Ok((file, Some(out))),
+        _ => Err(format!("{command}: give one file, and optionally -o OUT")),
+    }
+}
+
+fn write(out: Option<&String>, text: &str) -> Result<(), String> {
+    match out {
+        Some(out) => std::fs::write(out, text).map_err(|e| format!("{out}: {e}")),
+        None => std::io::stdout()
+            .write_all(text.as_bytes())
+            .map_err(|e| e.to_string()),
+    }
+}
+
 fn run(args: &[String]) -> Result<ExitCode, String> {
     let Some(command) = args.first() else {
         return Err(USAGE.into());
@@ -136,11 +159,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             Ok(ExitCode::SUCCESS)
         }
         "html" => {
-            let (file, out) = match rest {
-                [file] => (file, None),
-                [file, o, out] | [o, out, file] if o == "-o" => (file, Some(out)),
-                _ => return Err("html: give one file, and optionally -o OUT".into()),
-            };
+            let (file, out) = file_and_out("html", rest)?;
             let doc = load(file)?;
             let title = doc
                 .front_matter
@@ -161,14 +180,22 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
                         .file_stem()
                         .map_or("Document".into(), |s| s.to_string_lossy().to_string())
                 });
-            let page = html::page(&doc, &title);
-            match out {
-                Some(out) => std::fs::write(out, page).map_err(|e| format!("{out}: {e}"))?,
-                None => std::io::stdout()
-                    .write_all(page.as_bytes())
-                    .map_err(|e| e.to_string())?,
-            }
+            write(out, &html::page(&doc, &title))?;
             Ok(ExitCode::SUCCESS)
+        }
+        "inline" => {
+            let (file, out) = file_and_out("inline", rest)?;
+            let inlined = load(file)?.inlined().map_err(|e| format!("{file}: {e}"))?;
+            write(out, &inlined)?;
+            let missing = Document::parse(&inlined).page.styles;
+            for link in &missing {
+                eprintln!("fili-layout: {file}: style sheet {link} not found, its link is kept");
+            }
+            Ok(if missing.is_empty() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            })
         }
         other => Err(format!("unknown command `{other}`\n\n{USAGE}")),
     }
