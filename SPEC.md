@@ -77,7 +77,8 @@ Second column text.
 
 `begin` opens a region with the keys that follow it, `end` closes the innermost one. Regions nest. A reader that meets an
 `end` with no `begin` ignores it; a `begin` with no `end` runs to the end of the document. Outside Fili, the blocks of a
-region are just shown one after another.
+region are just shown one after another. A region has as many columns as `columns` says (1 to 4); two `break=column` in a
+row leave the column between them empty, and columns without any `break` before the end are empty too.
 
 ### Inline
 
@@ -300,8 +301,8 @@ GitHub or Obsidian show the same note with the image above the paragraph, a plai
   a C interface for programs not in Rust comes later).
   This specification lives in its repository (`SPEC.md`).
 - Screen: the kit `fili-ui` uses the library and its editor (`FiliBlockEditor`, `FiliBlockRow`) honours the screen keys;
-  tables first (merges, fills, widths), then spans, then width, margin, padding, fill, border, then float (each line of
-  the blocks beside a float laid out to the free width, with Qt's per-line layout), then `pin` and regions.
+  tables first (merges, fills, widths), then float, spans, regions with columns, then width, margin, padding, fill, border,
+  then `pin` and nested regions.
 - Paper: later, with the printing plan; a composition engine (Typst is the candidate, to be weighed) rather than the
   editor's column of blocks.
 - Carnet's tables, not yet published, move from their trailing `<!-- fili-table … -->` comment to this format before
